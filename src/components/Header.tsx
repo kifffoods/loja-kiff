@@ -29,10 +29,10 @@ export default function Header() {
         <div className="container mx-auto px-4 py-2">
           <div className="flex items-center justify-between text-sm">
             <div className="flex items-center space-x-4">
-              <Link href="https://kiff.com.br" target="_blank" className="text-gray-600 hover:text-primary">
+              <Link href="https://kiff-institucional.vercel.app/" target="_blank" className="text-gray-600 hover:text-primary">
                 KIFF Institucional
               </Link>
-              <Link href="https://franquias.kiff.com.br" target="_blank" className="text-gray-600 hover:text-primary">
+              <Link href="https://kiff-franquias.vercel.app/" target="_blank" className="text-gray-600 hover:text-primary">
                 Franquias Barcelos
               </Link>
             </div>
