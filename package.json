@@ -39,7 +39,9 @@
     "zod": "^3.23.0",
     "@hookform/resolvers": "^3.3.4",
     "zustand": "^4.5.0",
-    "date-fns": "^3.6.0"
+    "date-fns": "^3.6.0",
+    "pagarme": "^4.30.0",
+    "csv-parse": "^5.5.5"
   },
   "devDependencies": {
     "eslint": "^8.57.0",

@@ -22,6 +22,22 @@ enum OrderStatus {
   CANCELLED
 }
 
+enum PaymentMethod {
+  CREDIT_CARD
+  DEBIT_CARD
+  BOLETO
+  PIX
+}
+
+enum PaymentStatus {
+  PENDING
+  PROCESSING
+  PAID
+  FAILED
+  REFUNDED
+  CANCELLED
+}
+
 model User {
   id            String    @id @default(cuid())
   email         String    @unique
@@ -57,6 +73,22 @@ model User {
   @@index([cnpj])
 }
 
+model Manufacturer {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String?
+  logo        String?
+  website     String?
+  active      Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  
+  products    Product[]
+  
+  @@index([slug])
+}
+
 model Category {
   id          String    @id @default(cuid())
   name        String
@@ -78,22 +110,14 @@ model Product {
   slug            String    @unique
   description     String
   shortDescription String?
-  image           String?
-  images          String[]
-  
-  // Pricing
-  priceB2C        Float
-  priceB2B        Float
-  
-  // Stock
-  stock           Int       @default(0)
-  minStock        Int       @default(10)
+  image           String?   // Nome do arquivo da imagem principal
+  images          String[]  // Array de nomes de arquivos
   
   // Product info
-  sku             String    @unique
+  sku             String?   @unique
   barcode         String?
   weight          Float?    // kg
-  unit            String    @default("UN") // UN, KG, CX, etc
+  unit            String    @default("UN") // UN, KG, L, ML, etc
   
   // Wholesale
   minQuantityB2B  Int       @default(1)
@@ -101,8 +125,14 @@ model Product {
   active          Boolean   @default(true)
   featured        Boolean   @default(false)
   
+  // Relations
   categoryId      String
   category        Category  @relation(fields: [categoryId], references: [id])
+  
+  manufacturerId  String?
+  manufacturer    Manufacturer? @relation(fields: [manufacturerId], references: [id])
+  
+  variants        ProductVariant[]
   
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
@@ -112,7 +142,38 @@ model Product {
   
   @@index([slug])
   @@index([categoryId])
+  @@index([manufacturerId])
   @@index([featured])
+}
+
+model ProductVariant {
+  id              String    @id @default(cuid())
+  
+  // Variant info
+  size            String    // Ex: "125ml", "250ml", "500g", "1kg"
+  sku             String?   @unique
+  
+  // Pricing
+  priceB2C        Float     // Preço à vista para B2C
+  priceB2B        Float     // Preço à vista para B2B
+  
+  // Stock
+  stock           Int       @default(0)
+  minStock        Int       @default(10)
+  available       Boolean   @default(true)  // Disponibilidade (Sim/Não)
+  
+  // Product relation
+  productId       String
+  product         Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  cartItems       CartItem[]
+  orderItems      OrderItem[]
+  
+  @@index([productId])
+  @@index([available])
 }
 
 model CartItem {
@@ -125,11 +186,15 @@ model CartItem {
   productId   String
   product     Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
   
+  variantId   String?
+  variant     ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   
-  @@unique([userId, productId])
+  @@unique([userId, productId, variantId])
   @@index([userId])
+  @@index([variantId])
 }
 
 model Order {
@@ -153,11 +218,31 @@ model Order {
   shippingZipCode     String
   
   // Payment
-  paymentMethod   String
-  paymentStatus   String      @default("pending")
+  paymentMethod       PaymentMethod
+  paymentStatus       PaymentStatus   @default(PENDING)
+  
+  // Payment details
+  paymentId           String?         // ID da transação no Pagar.me
+  paymentGateway      String          @default("pagarme")
+  installments        Int             @default(1)
+  
+  // Card payment specific
+  cardLastDigits      String?
+  cardBrand           String?
+  cardHolderName      String?
+  
+  // Boleto specific
+  boletoUrl           String?
+  boletoBarcode       String?
+  boletoExpiresAt     DateTime?
+  
+  // PIX specific
+  pixQrCode           String?
+  pixQrCodeUrl        String?
+  pixExpiresAt        DateTime?
   
   // Notes
-  notes           String?
+  notes               String?
   
   userId          String
   user            User        @relation(fields: [userId], references: [id])
@@ -166,10 +251,13 @@ model Order {
   
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
+  paidAt          DateTime?
   
   @@index([userId])
   @@index([orderNumber])
   @@index([status])
+  @@index([paymentStatus])
+  @@index([paymentId])
 }
 
 model OrderItem {
@@ -177,6 +265,7 @@ model OrderItem {
   quantity    Int
   price       Float
   subtotal    Float
+  size        String?   // Armazenar o tamanho para histórico
   
   orderId     String
   order       Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
@@ -184,7 +273,11 @@ model OrderItem {
   productId   String
   product     Product   @relation(fields: [productId], references: [id])
   
+  variantId   String?
+  variant     ProductVariant? @relation(fields: [variantId], references: [id])
+  
   createdAt   DateTime  @default(now())
   
   @@index([orderId])
+  @@index([variantId])
 }

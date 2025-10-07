@@ -6,8 +6,9 @@ import { Badge } from "@/components/ui/badge";
 import { useCartStore } from "@/store/cartStore";
 import { useSession } from "next-auth/react";
 import { formatCurrency } from "@/lib/utils";
-import { ShoppingCart, Package } from "lucide-react";
+import { ShoppingCart, Package, Eye } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 interface ProductCardProps {
   product: {
@@ -26,15 +27,17 @@ interface ProductCardProps {
 
 export default function ProductCard({ product }: ProductCardProps) {
   const { data: session } = useSession();
+  const router = useRouter();
   const addItem = useCartStore((state) => state.addItem);
   
   const userType = (session?.user as any)?.userType || "B2C";
   const price = userType === "B2B" ? product.priceB2B : product.priceB2C;
   const minQuantity = userType === "B2B" ? product.minQuantityB2B : 1;
 
-  const handleAddToCart = () => {
+  const handleQuickAdd = () => {
+    // Para produtos sem variações, adiciona direto ao carrinho
     addItem({
-      id: product.id,
+      id: `${product.id}-default`,
       productId: product.id,
       name: product.name,
       price,
@@ -42,6 +45,10 @@ export default function ProductCard({ product }: ProductCardProps) {
       unit: product.unit,
       quantity: minQuantity,
     });
+  };
+
+  const handleViewDetails = () => {
+    router.push(`/produto/${product.slug}`);
   };
 
   return (
@@ -97,14 +104,22 @@ export default function ProductCard({ product }: ProductCardProps) {
         </div>
       </CardContent>
 
-      <CardFooter className="p-4 pt-0">
+      <CardFooter className="p-4 pt-0 flex gap-2">
         <Button
-          className="w-full"
-          onClick={handleAddToCart}
+          className="flex-1"
+          variant="outline"
+          onClick={handleViewDetails}
+        >
+          <Eye className="w-4 h-4 mr-2" />
+          Detalhes
+        </Button>
+        <Button
+          className="flex-1"
+          onClick={handleQuickAdd}
           disabled={product.stock === 0}
         >
           <ShoppingCart className="w-4 h-4 mr-2" />
-          Adicionar ao Carrinho
+          Adicionar
         </Button>
       </CardFooter>
     </Card>

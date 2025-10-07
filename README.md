@@ -12,6 +12,7 @@ Plataforma completa de e-commerce para distribuição de alimentos no atacado (B
 - **Zustand** - Gerenciamento de estado (carrinho)
 - **TailwindCSS** - Estilização
 - **Bcrypt** - Hash de senhas
+- **Pagar.me** - Gateway de pagamentos (Stone)
 
 ## 📦 Instalação
 
@@ -96,11 +97,16 @@ Acesse: http://localhost:3002
 - ✅ Persistência local (Zustand)
 - ✅ Cálculo de totais
 
-### Checkout
+### Checkout & Pagamento
 - ✅ Resumo do pedido
-- ✅ Endereço de entrega
-- ✅ Métodos de pagamento
-- ✅ Finalização de pedido
+- ✅ Endereço de entrega (busca CEP automática)
+- ✅ Múltiplos métodos de pagamento
+- ✅ **Cartão de Crédito** (até 12x)
+- ✅ **Cartão de Débito**
+- ✅ **PIX** (QR Code)
+- ✅ **Boleto Bancário**
+- ✅ Integração Pagar.me (Stone)
+- ✅ Webhook para atualização de status
 
 ### Área do Cliente
 - ✅ Histórico de pedidos
@@ -206,12 +212,18 @@ DATABASE_URL="postgresql://..."
 NEXTAUTH_URL="https://seu-dominio.com"
 NEXTAUTH_SECRET="chave-secreta-aleatoria"
 
+# Pagar.me (Stone)
+PAGARME_API_KEY="sk_test_ou_sk_live_..."
+PAGARME_ENCRYPTION_KEY="ek_test_ou_ek_live_..."
+
 # Email (opcional)
 SMTP_HOST="smtp.gmail.com"
 SMTP_PORT="587"
 SMTP_USER="seu-email@gmail.com"
 SMTP_PASSWORD="senha-app"
 ```
+
+> **📘 Documentação Completa:** Veja `PAGAMENTO.md` para instruções detalhadas de configuração do Pagar.me.
 
 ## 📝 Scripts Úteis
 
@@ -237,16 +249,18 @@ npx prisma migrate dev --name nome_da_migration
 
 ## 🎯 Próximos Passos
 
-Para produção, implemente:
+Melhorias recomendadas para produção:
 
-1. **Pagamento** - Integrar com Stripe, PagSeguro, etc.
+1. ~~**Pagamento**~~ - ✅ **Implementado com Pagar.me (Stone)**
 2. **Frete** - Integrar com Correios, transportadoras
 3. **Email** - Confirmação de pedidos, recuperação de senha
 4. **Admin Panel** - Gerenciar produtos, pedidos, usuários
 5. **Relatórios** - Dashboard com métricas de vendas
-6. **Imagens** - Upload de imagens de produtos
+6. **Imagens** - Upload de imagens de produtos (AWS S3, Cloudinary)
 7. **Busca Avançada** - Elasticsearch ou Algolia
 8. **Reviews** - Sistema de avaliações de produtos
+9. **Cupons de Desconto** - Sistema promocional
+10. **Programa de Fidelidade** - Cashback/pontos
 
 ## 📞 Suporte
 

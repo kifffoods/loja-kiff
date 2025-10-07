@@ -55,7 +55,7 @@ export default function CarrinhoPage() {
           {/* Cart Items */}
           <div className="lg:col-span-2 space-y-4">
             {items.map((item) => (
-              <Card key={item.productId}>
+              <Card key={item.id}>
                 <CardContent className="p-6">
                   <div className="flex items-center space-x-4">
                     <div className="w-24 h-24 bg-gray-100 rounded-lg flex items-center justify-center flex-shrink-0">
@@ -72,6 +72,11 @@ export default function CarrinhoPage() {
 
                     <div className="flex-1">
                       <h3 className="font-semibold text-lg mb-1">{item.name}</h3>
+                      {item.size && (
+                        <p className="text-sm text-gray-500 mb-1">
+                          Tamanho: <span className="font-semibold">{item.size}</span>
+                        </p>
+                      )}
                       <p className="text-gray-600 mb-2">
                         {formatCurrency(item.price)} / {item.unit}
                       </p>
@@ -79,14 +84,14 @@ export default function CarrinhoPage() {
                       <div className="flex items-center space-x-4">
                         <div className="flex items-center border rounded-lg">
                           <button
-                            onClick={() => updateQuantity(item.productId, item.quantity - 1)}
+                            onClick={() => updateQuantity(item.id, item.quantity - 1)}
                             className="p-2 hover:bg-gray-100 transition"
                           >
                             <Minus className="w-4 h-4" />
                           </button>
                           <span className="px-4 py-2 font-semibold">{item.quantity}</span>
                           <button
-                            onClick={() => updateQuantity(item.productId, item.quantity + 1)}
+                            onClick={() => updateQuantity(item.id, item.quantity + 1)}
                             className="p-2 hover:bg-gray-100 transition"
                           >
                             <Plus className="w-4 h-4" />
@@ -94,7 +99,7 @@ export default function CarrinhoPage() {
                         </div>
 
                         <button
-                          onClick={() => removeItem(item.productId)}
+                          onClick={() => removeItem(item.id)}
                           className="text-red-600 hover:text-red-700 transition p-2"
                         >
                           <Trash2 className="w-5 h-5" />
